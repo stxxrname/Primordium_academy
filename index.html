@@ -13,63 +13,347 @@
       box-sizing: border-box;
     }
 
+    :root {
+      --purple: #8972bb;
+      --purple-dark: #755da8;
+      --purple-light: #f2edfa;
+      --text: #39334d;
+      --muted: #91899e;
+      --border: #eeeaf4;
+      --white: #ffffff;
+    }
+
     body {
       margin: 0;
       min-height: 100vh;
-      padding: 32px 16px;
+      font-family: Arial, sans-serif;
+      background: #faf9fc;
+      color: var(--text);
+    }
+
+    button, input {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      height: 72px;
+      padding: 0 6%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255,255,255,0.96);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+    }
+
+    .logo {
+      font-size: 21px;
+      font-weight: bold;
+      color: var(--purple);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .nav-menu {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-menu button {
+      border: none;
+      background: transparent;
+      color: #716981;
+      padding: 10px 13px;
+      border-radius: 9px;
+      font-size: 14px;
+    }
+
+    .nav-menu button:hover,
+    .nav-menu button.active {
+      background: var(--purple-light);
+      color: var(--purple-dark);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-actions button {
+      border: none;
+      border-radius: 9px;
+      padding: 10px 16px;
+      font-size: 13px;
+    }
+
+    .login-nav {
+      color: var(--purple);
+      background: white;
+    }
+
+    .signup-nav {
+      background: var(--purple);
+      color: white;
+    }
+
+    .signup-nav:hover,
+    .primary-button:hover {
+      background: var(--purple-dark);
+    }
+
+    .main {
+      max-width: 1180px;
+      width: 90%;
+      margin: 0 auto;
+      padding: 38px 0 70px;
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .hero {
+      min-height: 310px;
+      padding: 55px;
+      border-radius: 22px;
+      background: linear-gradient(120deg, #f1ebfa, #e8e4f6);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 25px;
+      overflow: hidden;
+    }
+
+    .hero-content {
+      max-width: 600px;
+    }
+
+    .eyebrow {
+      font-size: 12px;
+      font-weight: bold;
+      letter-spacing: 2px;
+      color: var(--purple);
+      margin-bottom: 18px;
+    }
+
+    .hero h1 {
+      font-size: clamp(28px, 4vw, 42px);
+      line-height: 1.4;
+      margin: 0 0 14px;
+      color: #514466;
+    }
+
+    .hero p {
+      color: #81778f;
+      line-height: 1.8;
+      font-size: 15px;
+      margin-bottom: 25px;
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .primary-button,
+    .secondary-button {
+      padding: 13px 22px;
+      border-radius: 10px;
+      border: none;
+      font-size: 14px;
+    }
+
+    .primary-button {
+      color: white;
+      background: var(--purple);
+    }
+
+    .secondary-button {
+      color: var(--purple);
+      background: white;
+      border: 1px solid #e7def4;
+    }
+
+    .hero-decoration {
+      width: 190px;
+      height: 190px;
+      min-width: 130px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #d7c9ee, #b8a5db);
       display: flex;
       justify-content: center;
       align-items: center;
-      font-family: Arial, sans-serif;
-      background: linear-gradient(135deg, #f8f6ff, #ece7ff);
-      color: #39334d;
+      color: white;
+      font-size: 75px;
+      box-shadow: 0 20px 45px #8972bb25;
     }
 
-    .container {
-      width: 100%;
-      max-width: 480px;
-      padding: 38px;
+    .section-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 42px 0 18px;
+    }
+
+    .section-heading h2 {
+      font-size: 20px;
+      margin: 0;
+    }
+
+    .section-heading span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .content-card {
       background: white;
-      border-radius: 20px;
-      box-shadow: 0 10px 40px #6e5a9a18;
-      margin: auto;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 23px;
+      cursor: pointer;
+      transition: 0.2s;
+      min-height: 155px;
     }
 
-    h1 {
-      text-align: center;
-      color: #7660a9;
-      margin-bottom: 8px;
-      font-size: 25px;
+    .content-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 30px #6e5a9a12;
+      border-color: #d9cbed;
     }
 
-    h2 {
-      font-size: 21px;
-      color: #7660a9;
+    .card-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: var(--purple-light);
+      color: var(--purple);
+      font-size: 20px;
+      margin-bottom: 15px;
     }
 
-    h3 {
+    .content-card h3 {
+      margin: 0 0 8px;
       font-size: 16px;
-      margin-bottom: 14px;
+    }
+
+    .content-card p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .notice-panel {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 22px;
+    }
+
+    .notice-empty {
+      padding: 25px 10px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .page-title {
+      margin: 10px 0 8px;
+      font-size: 27px;
+      color: #514466;
+    }
+
+    .page-description {
+      margin: 0 0 28px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .content-panel {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      min-height: 190px;
+    }
+
+    .auth-layout {
+      display: grid;
+      grid-template-columns: 1fr 420px;
+      gap: 30px;
+      align-items: center;
+      max-width: 950px;
+      margin: 30px auto;
+    }
+
+    .auth-intro {
+      padding: 25px;
+    }
+
+    .auth-intro h2 {
+      font-size: 34px;
+      line-height: 1.5;
+      color: #514466;
+    }
+
+    .auth-intro p {
+      color: var(--muted);
+      line-height: 1.9;
+    }
+
+    .auth-card {
+      padding: 34px;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 10px 35px #6e5a9a0b;
+    }
+
+    .auth-card h2 {
+      margin: 0 0 8px;
       color: #62547e;
     }
 
-    .subtitle {
-      text-align: center;
-      color: #9990aa;
-      margin-bottom: 30px;
-      font-size: 14px;
+    .auth-card .description {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 22px;
     }
 
     input {
       width: 100%;
       padding: 14px;
-      margin: 8px 0;
+      margin: 7px 0;
       border: 1px solid #e4def0;
       border-radius: 10px;
-      font-size: 14px;
       outline: none;
-      background: #fff;
-      color: #39334d;
+      font-size: 14px;
+      background: white;
     }
 
     input:focus {
@@ -77,42 +361,63 @@
       box-shadow: 0 0 0 3px #a18bd21a;
     }
 
-    button {
+    .auth-card button {
       width: 100%;
-      padding: 14px;
       margin-top: 12px;
+    }
+
+    .switch-button {
+      background: transparent;
+      color: var(--purple);
+      border: none;
+      padding: 12px;
+      font-size: 13px;
+    }
+
+    .profile-info {
+      background: #faf8ff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      line-height: 1.9;
+      font-size: 14px;
+      overflow-wrap: anywhere;
+    }
+
+    .setting-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      margin-top: 17px;
+    }
+
+    .setting-card h3 {
+      margin-top: 0;
+      color: #62547e;
+    }
+
+    .setting-card p {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .logout-button {
+      width: 100%;
+      margin-top: 20px;
+      padding: 14px;
+      background: #f3eff9;
+      color: var(--purple);
       border: none;
       border-radius: 10px;
-      background: #8972bb;
-      color: white;
-      font-size: 15px;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-
-    button:hover {
-      background: #755da8;
-    }
-
-    button:disabled {
-      opacity: 0.6;
-      cursor: wait;
-    }
-
-    .switch {
-      background: transparent;
-      color: #8972bb;
-    }
-
-    .switch:hover {
-      background: #f7f4fc;
     }
 
     .message {
-      margin-top: 18px;
-      font-size: 14px;
-      line-height: 1.7;
+      margin-top: 15px;
       text-align: center;
+      font-size: 13px;
+      line-height: 1.7;
       white-space: pre-line;
       overflow-wrap: anywhere;
     }
@@ -121,137 +426,387 @@
       display: none !important;
     }
 
-    .profile {
+    footer {
+      border-top: 1px solid var(--border);
+      background: white;
+      padding: 28px 6%;
       text-align: center;
-      padding: 15px 0 22px;
-    }
-
-    .profile h2 {
-      margin-bottom: 20px;
-    }
-
-    .profile-info {
-      padding: 16px;
-      background: #faf8ff;
-      border: 1px solid #eee9f8;
-      border-radius: 12px;
-      text-align: left;
-      line-height: 1.8;
-      font-size: 14px;
-      overflow-wrap: anywhere;
-    }
-
-    .profile-info p {
-      margin: 5px 0;
-    }
-
-    .setting-card {
-      padding: 20px;
-      margin-top: 18px;
-      border: 1px solid #eee9f8;
-      border-radius: 14px;
-      background: #fdfcff;
-    }
-
-    .setting-description {
-      font-size: 13px;
-      color: #9990aa;
-      line-height: 1.6;
-      margin-top: -5px;
-    }
-
-    .logout {
-      background: #f3eff9;
-      color: #8972bb;
-    }
-
-    .logout:hover {
-      background: #eae3f5;
-    }
-
-    .small-note {
-      color: #9990aa;
+      color: var(--muted);
       font-size: 12px;
-      line-height: 1.6;
-      margin-top: 10px;
     }
 
-    @media (max-width: 480px) {
-      .container {
-        padding: 26px 20px;
+    @media (max-width: 900px) {
+      .card-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .navbar {
+        padding: 0 3%;
+      }
+
+      .nav-menu button {
+        padding: 9px 7px;
+        font-size: 12px;
+      }
+
+      .auth-layout {
+        grid-template-columns: 1fr;
+        max-width: 500px;
+      }
+
+      .auth-intro {
+        text-align: center;
+        padding: 5px;
+      }
+
+      .auth-intro h2 {
+        font-size: 26px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .navbar {
+        height: auto;
+        min-height: 65px;
+        flex-wrap: wrap;
+        padding: 14px 5%;
+        gap: 12px;
+      }
+
+      .logo {
+        font-size: 18px;
+      }
+
+      .nav-menu {
+        order: 3;
+        width: 100%;
+        overflow-x: auto;
+      }
+
+      .nav-menu button {
+        white-space: nowrap;
+      }
+
+      .nav-actions button {
+        padding: 9px 10px;
+        font-size: 12px;
+      }
+
+      .main {
+        width: 92%;
+        padding-top: 22px;
+      }
+
+      .hero {
+        padding: 30px 23px;
+      }
+
+      .hero-decoration {
+        display: none;
+      }
+
+      .hero h1 {
+        font-size: 29px;
+      }
+
+      .card-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .content-card {
+        padding: 16px;
+      }
+
+      .auth-card {
+        padding: 24px;
       }
     }
   </style>
 </head>
 
 <body>
-  <div class="container">
 
-    <h1>Primordium Academy</h1>
-    <p class="subtitle">당신만의 이야기가 시작되는 곳</p>
+  <!-- 상단 메뉴 -->
+  <header class="navbar">
 
-    <!-- 회원가입 -->
-    <section id="signup">
-      <h2>회원가입</h2>
+    <div class="logo" onclick="showPage('home')">
+      Primordium Academy
+    </div>
 
-      <input
-        id="signupUsername"
-        type="text"
-        placeholder="아이디 (영문 소문자, 숫자, _, -)"
-        autocomplete="username"
-      >
+    <nav class="nav-menu">
+      <button class="active" data-page="home">홈</button>
+      <button data-page="archive">아카이브</button>
+      <button data-page="community">커뮤니티</button>
+      <button data-page="notices">공지사항</button>
+      <button data-page="game">게임 공간</button>
+    </nav>
 
-      <input
-        id="signupEmail"
-        type="email"
-        placeholder="이메일 주소"
-        autocomplete="email"
-      >
-
-      <input
-        id="signupPassword"
-        type="password"
-        placeholder="비밀번호 (8자 이상)"
-        autocomplete="new-password"
-      >
-
-      <button id="signupButton">회원가입</button>
-
-      <button class="switch" id="showLogin">
-        이미 계정이 있으신가요? 로그인
+    <div class="nav-actions" id="guestActions">
+      <button class="login-nav" onclick="showPage('login')">
+        로그인
       </button>
+      <button class="signup-nav" onclick="showPage('signup')">
+        회원가입
+      </button>
+    </div>
+
+    <div class="nav-actions hidden" id="userActions">
+      <button class="login-nav" onclick="showPage('mypage')">
+        마이페이지
+      </button>
+    </div>
+
+  </header>
+
+  <main class="main">
+
+    <!-- 홈 -->
+    <section id="page-home" class="page active">
+
+      <div class="hero">
+        <div class="hero-content">
+
+          <div class="eyebrow">
+            WELCOME TO PRIMORDIUM
+          </div>
+
+          <h1>
+            당신만의 이야기가<br>
+            시작되는 곳
+          </h1>
+
+          <p>
+            새로운 공간에서 이야기를 만들고,<br>
+            다른 사람들과 함께 특별한 경험을 시작해 보세요.
+          </p>
+
+          <div class="hero-buttons">
+            <button class="primary-button"
+              onclick="showPage('signup')">
+              지금 시작하기
+            </button>
+
+            <button class="secondary-button"
+              onclick="showPage('archive')">
+              둘러보기
+            </button>
+          </div>
+
+        </div>
+
+        <div class="hero-decoration">✦</div>
+      </div>
+
+      <div class="section-heading">
+        <h2>서비스 둘러보기</h2>
+        <span>Explore Primordium</span>
+      </div>
+
+      <div class="card-grid">
+
+        <div class="content-card"
+          onclick="showPage('archive')">
+          <div class="card-icon">▤</div>
+          <h3>아카이브</h3>
+          <p>다양한 이야기와 자료를 모아보세요.</p>
+        </div>
+
+        <div class="content-card"
+          onclick="showPage('community')">
+          <div class="card-icon">♧</div>
+          <h3>커뮤니티</h3>
+          <p>다른 사용자들과 소통하는 공간입니다.</p>
+        </div>
+
+        <div class="content-card"
+          onclick="showPage('notices')">
+          <div class="card-icon">♧</div>
+          <h3>공지사항</h3>
+          <p>서비스의 새로운 소식을 확인하세요.</p>
+        </div>
+
+        <div class="content-card"
+          onclick="showPage('game')">
+          <div class="card-icon">✧</div>
+          <h3>게임 공간</h3>
+          <p>로그인하고 새로운 공간을 시작하세요.</p>
+        </div>
+
+      </div>
+
+      <div class="section-heading">
+        <h2>최근 소식</h2>
+        <span>Latest News</span>
+      </div>
+
+      <div class="notice-panel">
+        <div class="notice-empty">
+          아직 등록된 공지사항이 없습니다.
+        </div>
+      </div>
+
+    </section>
+
+    <!-- 아카이브 -->
+    <section id="page-archive" class="page">
+
+      <h1 class="page-title">아카이브</h1>
+      <p class="page-description">
+        Primordium Academy의 이야기와 자료를 모아보는 공간입니다.
+      </p>
+
+      <div class="content-panel">
+        <h3>자료 보관소</h3>
+        <p>아직 등록된 자료가 없습니다.</p>
+      </div>
+
+    </section>
+
+    <!-- 커뮤니티 -->
+    <section id="page-community" class="page">
+
+      <h1 class="page-title">커뮤니티</h1>
+      <p class="page-description">
+        사용자들과 이야기를 나누고 소통하는 공간입니다.
+      </p>
+
+      <div class="content-panel">
+        <h3>커뮤니티 게시판</h3>
+        <p>아직 등록된 게시물이 없습니다.</p>
+      </div>
+
+    </section>
+
+    <!-- 공지사항 -->
+    <section id="page-notices" class="page">
+
+      <h1 class="page-title">공지사항</h1>
+      <p class="page-description">
+        Primordium Academy의 새로운 소식과 안내를 확인하세요.
+      </p>
+
+      <div class="content-panel">
+        <h3>공지사항</h3>
+        <p>아직 등록된 공지사항이 없습니다.</p>
+      </div>
+
+    </section>
+
+    <!-- 게임 공간 -->
+    <section id="page-game" class="page">
+
+      <h1 class="page-title">게임 공간</h1>
+      <p class="page-description">
+        다른 사용자들과 함께 새로운 이야기를 만들어 보세요.
+      </p>
+
+      <div class="content-panel">
+        <h3>게임 공간 준비 중</h3>
+        <p>앞으로 방 생성, 초대, 실시간 맵 기능을 추가할 예정입니다.</p>
+      </div>
+
     </section>
 
     <!-- 로그인 -->
-    <section id="login" class="hidden">
-      <h2>로그인</h2>
+    <section id="page-login" class="page">
 
-      <input
-        id="loginUsername"
-        type="text"
-        placeholder="아이디"
-        autocomplete="username"
-      >
+      <div class="auth-layout">
 
-      <input
-        id="loginPassword"
-        type="password"
-        placeholder="비밀번호"
-        autocomplete="current-password"
-      >
+        <div class="auth-intro">
+          <div class="eyebrow">WELCOME BACK</div>
+          <h2>다시 만나서<br>반가워요.</h2>
+          <p>
+            Primordium Academy에 로그인하고<br>
+            당신의 이야기를 이어가세요.
+          </p>
+        </div>
 
-      <button id="loginButton">로그인</button>
+        <div class="auth-card">
+          <h2>로그인</h2>
+          <p class="description">계정 정보를 입력해 주세요.</p>
 
-      <button class="switch" id="showSignup">
-        계정이 없으신가요? 회원가입
-      </button>
+          <input id="loginUsername"
+            type="text"
+            placeholder="아이디"
+            autocomplete="username">
+
+          <input id="loginPassword"
+            type="password"
+            placeholder="비밀번호"
+            autocomplete="current-password">
+
+          <button class="primary-button" id="loginButton">
+            로그인
+          </button>
+
+          <button class="switch-button"
+            onclick="showPage('signup')">
+            계정이 없으신가요? 회원가입
+          </button>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- 회원가입 -->
+    <section id="page-signup" class="page">
+
+      <div class="auth-layout">
+
+        <div class="auth-intro">
+          <div class="eyebrow">JOIN PRIMORDIUM</div>
+          <h2>새로운 이야기를<br>시작해 보세요.</h2>
+          <p>
+            계정을 만들고 Primordium Academy의<br>
+            다양한 기능을 이용해 보세요.
+          </p>
+        </div>
+
+        <div class="auth-card">
+          <h2>회원가입</h2>
+          <p class="description">새로운 계정을 만들어 주세요.</p>
+
+          <input id="signupUsername"
+            type="text"
+            placeholder="아이디 (영문 소문자, 숫자, _, -)"
+            autocomplete="username">
+
+          <input id="signupEmail"
+            type="email"
+            placeholder="이메일 주소"
+            autocomplete="email">
+
+          <input id="signupPassword"
+            type="password"
+            placeholder="비밀번호 (8자 이상)"
+            autocomplete="new-password">
+
+          <button class="primary-button" id="signupButton">
+            회원가입
+          </button>
+
+          <button class="switch-button"
+            onclick="showPage('login')">
+            이미 계정이 있으신가요? 로그인
+          </button>
+        </div>
+
+      </div>
+
     </section>
 
     <!-- 마이페이지 -->
-    <section id="mypage" class="hidden">
+    <section id="page-mypage" class="page">
 
-      <div class="profile">
-        <h2>마이페이지</h2>
+      <h1 class="page-title">마이페이지</h1>
+      <p class="page-description">
+        계정 정보와 프로필을 관리할 수 있습니다.
+      </p>
+
+      <div class="content-panel">
+        <h3>계정 정보</h3>
 
         <div class="profile-info">
           <p id="profileUsername">아이디:</p>
@@ -260,54 +815,40 @@
         </div>
       </div>
 
-      <!-- 닉네임 설정 -->
       <div class="setting-card">
         <h3>프로필 설정</h3>
+        <p>다른 사용자에게 표시될 닉네임을 설정할 수 있습니다.</p>
 
-        <p class="setting-description">
-          다른 사용자에게 표시될 닉네임을 설정할 수 있습니다.
-        </p>
-
-        <input
-          id="nicknameInput"
+        <input id="nicknameInput"
           type="text"
           placeholder="새로운 닉네임"
-          maxlength="20"
-        >
+          maxlength="20">
 
-        <button id="saveNicknameButton">
+        <button class="primary-button" id="saveNicknameButton">
           닉네임 저장
         </button>
       </div>
 
-      <!-- 비밀번호 변경 -->
       <div class="setting-card">
         <h3>비밀번호 변경</h3>
+        <p>새로운 비밀번호를 입력해 주세요.</p>
 
-        <p class="setting-description">
-          새로운 비밀번호를 입력해 주세요.
-        </p>
-
-        <input
-          id="newPassword"
+        <input id="newPassword"
           type="password"
           placeholder="새 비밀번호 (8자 이상)"
-          autocomplete="new-password"
-        >
+          autocomplete="new-password">
 
-        <input
-          id="confirmPassword"
+        <input id="confirmPassword"
           type="password"
           placeholder="새 비밀번호 확인"
-          autocomplete="new-password"
-        >
+          autocomplete="new-password">
 
-        <button id="changePasswordButton">
+        <button class="primary-button" id="changePasswordButton">
           비밀번호 변경
         </button>
       </div>
 
-      <button class="logout" id="logoutButton">
+      <button class="logout-button" id="logoutButton">
         로그아웃
       </button>
 
@@ -315,10 +856,17 @@
 
     <div id="message" class="message"></div>
 
-  </div>
+  </main>
+
+  <footer>
+    Primordium Academy · 당신만의 이야기가 시작되는 곳
+  </footer>
 
   <script>
-    // Supabase 연결
+    // =====================================
+    // 1. Supabase 연결
+    // =====================================
+
     const SUPABASE_URL =
       "https://rblefldbqchpbrvlyooy.supabase.co";
 
@@ -334,61 +882,98 @@
       document.getElementById(id);
 
     let currentUser = null;
+    let currentProfile = null;
 
-    // 메시지 표시
+    // =====================================
+    // 2. 메시지 표시
+    // =====================================
+
     function showMessage(message, success = false) {
-      getElement("message").textContent = message;
+      const element = getElement("message");
 
-      getElement("message").style.color =
+      element.textContent = message;
+      element.style.color =
         success ? "#568b68" : "#c45d70";
     }
 
-    // 화면 전환
-    function showScreen(screen) {
-      getElement("signup").classList.toggle(
-        "hidden",
-        screen !== "signup"
-      );
+    // =====================================
+    // 3. 페이지 이동
+    // =====================================
 
-      getElement("login").classList.toggle(
-        "hidden",
-        screen !== "login"
-      );
+    const protectedPages = ["mypage", "game"];
 
-      getElement("mypage").classList.toggle(
-        "hidden",
-        screen !== "mypage"
-      );
+    function showPage(page) {
+
+      if (protectedPages.includes(page) && !currentUser) {
+        showMessage("이 기능은 로그인 후 이용할 수 있습니다.");
+        page = "login";
+      }
+
+      document.querySelectorAll(".page").forEach(element => {
+        element.classList.remove("active");
+      });
+
+      const target = getElement("page-" + page);
+
+      if (!target) {
+        page = "home";
+        getElement("page-home").classList.add("active");
+      } else {
+        target.classList.add("active");
+      }
+
+      document.querySelectorAll(".nav-menu button").forEach(button => {
+        button.classList.toggle(
+          "active",
+          button.dataset.page === page
+        );
+      });
 
       showMessage("");
+
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+      });
     }
 
-    // 로그인 화면 이동
-    getElement("showLogin").addEventListener("click", () => {
-      showScreen("login");
+    document.querySelectorAll(".nav-menu button").forEach(button => {
+      button.addEventListener("click", () => {
+        showPage(button.dataset.page);
+      });
     });
 
-    // 회원가입 화면 이동
-    getElement("showSignup").addEventListener("click", () => {
-      showScreen("signup");
-    });
+    // =====================================
+    // 4. 로그인 상태에 따른 메뉴 변경
+    // =====================================
 
-    // 회원가입
+    function updateNavigation() {
+      getElement("guestActions").classList.toggle(
+        "hidden",
+        !!currentUser
+      );
+
+      getElement("userActions").classList.toggle(
+        "hidden",
+        !currentUser
+      );
+    }
+
+    // =====================================
+    // 5. 회원가입
+    // =====================================
+
     getElement("signupButton").addEventListener(
       "click",
       async () => {
 
-        const username = getElement(
-          "signupUsername"
-        ).value.trim().toLowerCase();
+        const username = getElement("signupUsername")
+          .value.trim().toLowerCase();
 
-        const email = getElement(
-          "signupEmail"
-        ).value.trim();
+        const email = getElement("signupEmail")
+          .value.trim();
 
-        const password = getElement(
-          "signupPassword"
-        ).value;
+        const password = getElement("signupPassword").value;
 
         if (!/^[a-z0-9_-]{3,20}$/.test(username)) {
           showMessage(
@@ -397,12 +982,7 @@
           return;
         }
 
-        if (!email) {
-          showMessage("이메일 주소를 입력해 주세요.");
-          return;
-        }
-
-        if (!getElement("signupEmail").checkValidity()) {
+        if (!email || !getElement("signupEmail").checkValidity()) {
           showMessage("올바른 이메일 주소를 입력해 주세요.");
           return;
         }
@@ -430,43 +1010,39 @@
               }
             });
 
-          if (error) {
-            throw error;
-          }
+          if (error) throw error;
 
           if (data.session) {
             await loadProfile(data.user);
           } else {
+            showPage("login");
+
             showMessage(
-              "회원가입이 완료되었습니다!\n\n" +
-              "입력한 이메일의 받은편지함에서 인증 링크를 확인해 주세요.\n" +
-              "인증을 완료한 뒤 로그인해 주세요.",
+              "회원가입이 완료되었습니다!\n이메일 인증 링크를 확인한 뒤 로그인해 주세요.",
               true
             );
           }
 
         } catch (error) {
-          showMessage(
-            "회원가입 실패:\n" + error.message
-          );
+          showMessage("회원가입 실패:\n" + error.message);
         } finally {
           button.disabled = false;
         }
       }
     );
 
-    // 아이디 + 비밀번호 로그인
+    // =====================================
+    // 6. 아이디 + 비밀번호 로그인
+    // =====================================
+
     getElement("loginButton").addEventListener(
       "click",
       async () => {
 
-        const username = getElement(
-          "loginUsername"
-        ).value.trim().toLowerCase();
+        const username = getElement("loginUsername")
+          .value.trim().toLowerCase();
 
-        const password = getElement(
-          "loginPassword"
-        ).value;
+        const password = getElement("loginPassword").value;
 
         if (!username || !password) {
           showMessage("아이디와 비밀번호를 입력해 주세요.");
@@ -495,8 +1071,7 @@
 
             if (error.context) {
               try {
-                const responseBody =
-                  await error.context.json();
+                const responseBody = await error.context.json();
 
                 if (responseBody?.error) {
                   detail = responseBody.error;
@@ -509,8 +1084,7 @@
 
           if (!data?.access_token || !data?.refresh_token) {
             throw new Error(
-              data?.error ||
-              "로그인 응답을 확인할 수 없습니다."
+              data?.error || "로그인 응답을 확인할 수 없습니다."
             );
           }
 
@@ -520,17 +1094,14 @@
               refresh_token: data.refresh_token
             });
 
-          if (sessionError) {
-            throw sessionError;
-          }
+          if (sessionError) throw sessionError;
 
           await loadProfile(sessionData.user);
 
         } catch (error) {
           showMessage(
             "로그인 실패:\n" +
-            (error?.message ||
-              "알 수 없는 오류가 발생했습니다.")
+            (error?.message || "알 수 없는 오류가 발생했습니다.")
           );
         } finally {
           button.disabled = false;
@@ -538,7 +1109,10 @@
       }
     );
 
-    // 프로필 불러오기
+    // =====================================
+    // 7. 프로필 불러오기
+    // =====================================
+
     async function loadProfile(user) {
 
       const { data, error } = await supabaseClient
@@ -549,13 +1123,13 @@
 
       if (error) {
         showMessage(
-          "프로필을 불러오지 못했습니다:\n" +
-          error.message
+          "프로필을 불러오지 못했습니다:\n" + error.message
         );
         return;
       }
 
       currentUser = user;
+      currentProfile = data;
 
       getElement("profileUsername").textContent =
         "아이디: " + data.username;
@@ -564,16 +1138,19 @@
         "이메일: " + (user.email || data.contact_email || "");
 
       getElement("profileNickname").textContent =
-        "닉네임: " +
-        (data.nickname || "아직 설정하지 않았습니다.");
+        "닉네임: " + (data.nickname || "아직 설정하지 않았습니다.");
 
       getElement("nicknameInput").value =
         data.nickname || "";
 
-      showScreen("mypage");
+      updateNavigation();
+      showPage("mypage");
     }
 
-    // 닉네임 저장
+    // =====================================
+    // 8. 닉네임 저장
+    // =====================================
+
     getElement("saveNicknameButton").addEventListener(
       "click",
       async () => {
@@ -583,24 +1160,16 @@
           return;
         }
 
-        const nickname = getElement(
-          "nicknameInput"
-        ).value.trim();
+        const nickname = getElement("nicknameInput")
+          .value.trim();
 
         if (!nickname) {
           showMessage("닉네임을 입력해 주세요.");
           return;
         }
 
-        if (nickname.length > 20) {
-          showMessage("닉네임은 20자 이내로 입력해 주세요.");
-          return;
-        }
-
         const button = getElement("saveNicknameButton");
         button.disabled = true;
-
-        showMessage("닉네임을 저장하고 있습니다.", true);
 
         try {
           const { error } = await supabaseClient
@@ -608,9 +1177,9 @@
             .update({ nickname: nickname })
             .eq("user_id", currentUser.id);
 
-          if (error) {
-            throw error;
-          }
+          if (error) throw error;
+
+          currentProfile.nickname = nickname;
 
           getElement("profileNickname").textContent =
             "닉네임: " + nickname;
@@ -618,16 +1187,17 @@
           showMessage("닉네임이 저장되었습니다!", true);
 
         } catch (error) {
-          showMessage(
-            "닉네임 저장 실패:\n" + error.message
-          );
+          showMessage("닉네임 저장 실패:\n" + error.message);
         } finally {
           button.disabled = false;
         }
       }
     );
 
-    // 비밀번호 변경
+    // =====================================
+    // 9. 비밀번호 변경
+    // =====================================
+
     getElement("changePasswordButton").addEventListener(
       "click",
       async () => {
@@ -637,13 +1207,8 @@
           return;
         }
 
-        const newPassword = getElement(
-          "newPassword"
-        ).value;
-
-        const confirmPassword = getElement(
-          "confirmPassword"
-        ).value;
+        const newPassword = getElement("newPassword").value;
+        const confirmPassword = getElement("confirmPassword").value;
 
         if (newPassword.length < 8) {
           showMessage("새 비밀번호는 8자 이상이어야 합니다.");
@@ -658,17 +1223,13 @@
         const button = getElement("changePasswordButton");
         button.disabled = true;
 
-        showMessage("비밀번호를 변경하고 있습니다.", true);
-
         try {
           const { error } =
             await supabaseClient.auth.updateUser({
               password: newPassword
             });
 
-          if (error) {
-            throw error;
-          }
+          if (error) throw error;
 
           getElement("newPassword").value = "";
           getElement("confirmPassword").value = "";
@@ -676,16 +1237,17 @@
           showMessage("비밀번호가 변경되었습니다!", true);
 
         } catch (error) {
-          showMessage(
-            "비밀번호 변경 실패:\n" + error.message
-          );
+          showMessage("비밀번호 변경 실패:\n" + error.message);
         } finally {
           button.disabled = false;
         }
       }
     );
 
-    // 로그아웃
+    // =====================================
+    // 10. 로그아웃
+    // =====================================
+
     getElement("logoutButton").addEventListener(
       "click",
       async () => {
@@ -694,46 +1256,50 @@
           await supabaseClient.auth.signOut();
 
         if (error) {
-          showMessage(
-            "로그아웃 실패: " + error.message
-          );
+          showMessage("로그아웃 실패: " + error.message);
           return;
         }
 
         currentUser = null;
+        currentProfile = null;
+
+        updateNavigation();
 
         getElement("loginUsername").value = "";
         getElement("loginPassword").value = "";
 
-        showScreen("login");
+        showPage("home");
         showMessage("로그아웃되었습니다.", true);
       }
     );
 
-    // 기존 로그인 상태 확인
+    // =====================================
+    // 11. 기존 로그인 상태 확인
+    // =====================================
+
     async function initialize() {
 
       try {
         const { data, error } =
           await supabaseClient.auth.getSession();
 
-        if (error) {
-          throw error;
-        }
+        if (error) throw error;
 
         if (data.session) {
           await loadProfile(data.session.user);
+        } else {
+          updateNavigation();
+          showPage("home");
         }
 
       } catch (error) {
-        showMessage(
-          "초기화 오류: " + error.message
-        );
+        showMessage("초기화 오류:\n" + error.message);
       }
     }
 
     initialize();
 
   </script>
+
 </body>
 </html>
