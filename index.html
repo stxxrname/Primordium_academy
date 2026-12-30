@@ -374,6 +374,87 @@
       font-size: 13px;
     }
 
+
+    /* 게임방 */
+    .room-toolbar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .room-toolbar input { flex: 1; min-width: 190px; margin: 0; }
+    .room-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 10px;
+      align-items: end;
+      margin-bottom: 22px;
+    }
+    .room-form input { margin: 0; }
+    .room-form label {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .room-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .room-card {
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      background: #fff;
+    }
+    .room-card h3 { margin: 0 0 8px; color: #62547e; }
+    .room-card p {
+      min-height: 38px;
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+    .room-meta {
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 12px;
+    }
+    .room-code {
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: #f7f4fc;
+      color: var(--purple-dark);
+      font-weight: bold;
+      letter-spacing: 1.5px;
+      overflow-wrap: anywhere;
+      margin: 10px 0;
+    }
+    .room-empty {
+      grid-column: 1 / -1;
+      padding: 32px 15px;
+      border: 1px dashed #ded5eb;
+      border-radius: 13px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .small-button {
+      border: 1px solid #e7def4;
+      background: #fff;
+      color: var(--purple-dark);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 12px;
+    }
+    .room-section-title {
+      margin: 24px 0 13px;
+      font-size: 16px;
+      color: #62547e;
+    }
+
     .profile-info {
       background: #faf8ff;
       border: 1px solid var(--border);
@@ -695,17 +776,44 @@
 
     <!-- 게임 공간 -->
     <section id="page-game" class="page">
-
       <h1 class="page-title">게임 공간</h1>
       <p class="page-description">
-        다른 사용자들과 함께 새로운 이야기를 만들어 보세요.
+        새로운 게임방을 만들거나 초대 코드를 입력해 다른 사람의 방에 참여하세요.
       </p>
 
       <div class="content-panel">
-        <h3>게임 공간 준비 중</h3>
-        <p>앞으로 방 생성, 초대, 실시간 맵 기능을 추가할 예정입니다.</p>
+        <h3>새로운 게임방 만들기</h3>
+        <p class="page-description" style="margin-bottom:16px;">
+          방을 만들면 초대 코드가 발급됩니다. 초대 코드는 한 번 사용하면 자동으로 만료됩니다.
+        </p>
+        <div class="room-form">
+          <div>
+            <label for="roomNameInput">게임방 이름</label>
+            <input id="roomNameInput" type="text" maxlength="40" placeholder="예: 별빛 아래의 모험">
+          </div>
+          <div>
+            <label for="roomDescriptionInput">방 설명 (선택)</label>
+            <input id="roomDescriptionInput" type="text" maxlength="160" placeholder="게임방에 대한 간단한 설명">
+          </div>
+          <button class="primary-button" id="createRoomButton">방 만들기</button>
+        </div>
       </div>
 
+      <div class="content-panel" style="margin-top:18px;">
+        <h3>초대 코드로 입장</h3>
+        <p class="page-description" style="margin-bottom:16px;">
+          방장에게 받은 초대 코드를 입력해 주세요.
+        </p>
+        <div class="room-toolbar">
+          <input id="roomInviteCodeInput" type="text" maxlength="12" placeholder="초대 코드 12자리" autocomplete="off">
+          <button class="primary-button" id="joinRoomButton">게임방 입장</button>
+        </div>
+      </div>
+
+      <h2 class="room-section-title">내 게임방</h2>
+      <div id="myRoomList" class="room-list">
+        <div class="room-empty">게임방 목록을 불러오는 중입니다.</div>
+      </div>
     </section>
 
     <!-- 로그인 -->
@@ -930,6 +1038,9 @@
       });
 
       showMessage("");
+      if (page === "game" && currentUser) {
+        refreshRoomList();
+      }
 
       window.scrollTo({
         top: 0,
@@ -1145,6 +1256,7 @@
 
       updateNavigation();
       showPage("mypage");
+      await refreshRoomList();
     }
 
     // =====================================
@@ -1244,8 +1356,159 @@
       }
     );
 
+
     // =====================================
-    // 10. 로그아웃
+    // 10. 게임방 생성 / 초대 / 목록
+    // =====================================
+
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;",
+        '"': "&quot;", "'": "&#39;"
+      })[char]);
+    }
+
+    async function refreshRoomList() {
+      const list = getElement("myRoomList");
+      if (!currentUser) {
+        list.innerHTML = '<div class="room-empty">로그인하면 내 게임방을 확인할 수 있습니다.</div>';
+        return;
+      }
+
+      list.innerHTML = '<div class="room-empty">게임방 목록을 불러오는 중입니다.</div>';
+
+      const { data: memberships, error: memberError } = await supabaseClient
+        .from("game_room_members")
+        .select("room_id, role, joined_at")
+        .eq("user_id", currentUser.id)
+        .order("joined_at", { ascending: false });
+
+      if (memberError) {
+        list.innerHTML = '<div class="room-empty">게임방 목록을 불러오지 못했습니다. Supabase SQL 설정을 확인해 주세요.</div>';
+        return;
+      }
+
+      if (!memberships || memberships.length === 0) {
+        list.innerHTML = '<div class="room-empty">아직 참여 중인 게임방이 없습니다.<br>새 게임방을 만들거나 초대 코드로 입장해 보세요.</div>';
+        return;
+      }
+
+      const ids = memberships.map(item => item.room_id);
+      const { data: rooms, error: roomError } = await supabaseClient
+        .from("game_rooms")
+        .select("id, name, description, owner_id, created_at, invite_code")
+        .in("id", ids)
+        .order("created_at", { ascending: false });
+
+      if (roomError) {
+        list.innerHTML = '<div class="room-empty">게임방 정보를 불러오지 못했습니다.</div>';
+        return;
+      }
+
+      const roleByRoom = new Map(memberships.map(item => [item.room_id, item.role]));
+      list.innerHTML = rooms.map(room => {
+        const isOwner = roleByRoom.get(room.id) === "owner";
+        const codeMarkup = isOwner && room.invite_code
+          ? `<div class="room-meta">아직 사용하지 않은 초대 코드</div><div class="room-code">${escapeHTML(room.invite_code)}</div><button class="small-button" data-copy-code="${escapeHTML(room.invite_code)}">코드 복사</button>`
+          : (isOwner ? '<div class="room-meta">초대 코드가 이미 사용되었거나 만료되었습니다.</div>' : '<div class="room-meta">참가자</div>');
+        return `<article class="room-card">
+          <h3>${escapeHTML(room.name)}</h3>
+          <p>${escapeHTML(room.description || "설명이 없는 게임방입니다.")}</p>
+          <div class="room-meta">${isOwner ? "방장" : "참가자"} · ${new Date(room.created_at).toLocaleDateString("ko-KR")}</div>
+          ${codeMarkup}
+        </article>`;
+      }).join("");
+
+      list.querySelectorAll("[data-copy-code]").forEach(button => {
+        button.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(button.dataset.copyCode);
+            showMessage("초대 코드를 복사했습니다.", true);
+          } catch (_) {
+            showMessage("코드를 선택해 직접 복사해 주세요: " + button.dataset.copyCode);
+          }
+        });
+      });
+    }
+
+    getElement("createRoomButton").addEventListener("click", async () => {
+      if (!currentUser) {
+        showPage("login");
+        showMessage("게임방을 만들려면 로그인해 주세요.");
+        return;
+      }
+
+      const name = getElement("roomNameInput").value.trim();
+      const description = getElement("roomDescriptionInput").value.trim();
+
+      if (!name) {
+        showMessage("게임방 이름을 입력해 주세요.");
+        return;
+      }
+
+      const button = getElement("createRoomButton");
+      button.disabled = true;
+      showMessage("게임방을 만들고 있습니다.", true);
+
+      try {
+        const { data, error } = await supabaseClient.rpc("create_game_room", {
+          p_name: name,
+          p_description: description
+        });
+        if (error) throw error;
+
+        const created = Array.isArray(data) ? data[0] : data;
+        if (!created?.room_id || !created?.invite_code) {
+          throw new Error("게임방 생성 결과를 확인할 수 없습니다.");
+        }
+
+        getElement("roomNameInput").value = "";
+        getElement("roomDescriptionInput").value = "";
+        await refreshRoomList();
+        showMessage("게임방을 만들었습니다! 초대 코드: " + created.invite_code, true);
+      } catch (error) {
+        showMessage("게임방 생성 실패: " + error.message);
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    getElement("joinRoomButton").addEventListener("click", async () => {
+      if (!currentUser) {
+        showPage("login");
+        showMessage("게임방에 입장하려면 로그인해 주세요.");
+        return;
+      }
+
+      const inviteCode = getElement("roomInviteCodeInput").value.trim().toLowerCase();
+      if (!/^[a-f0-9]{12}$/.test(inviteCode)) {
+        showMessage("초대 코드는 영문 소문자와 숫자로 된 12자리입니다.");
+        return;
+      }
+
+      const button = getElement("joinRoomButton");
+      button.disabled = true;
+      showMessage("초대 코드를 확인하고 있습니다.", true);
+
+      try {
+        const { data, error } = await supabaseClient.rpc("join_game_room", {
+          p_invite_code: inviteCode
+        });
+        if (error) throw error;
+        if (!data) throw new Error("입장할 수 있는 게임방을 찾지 못했습니다.");
+
+        getElement("roomInviteCodeInput").value = "";
+        await refreshRoomList();
+        showMessage("게임방에 입장했습니다!", true);
+      } catch (error) {
+        showMessage("게임방 입장 실패: " + error.message);
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    // =====================================
+    // 11. 로그아웃
     // =====================================
 
     getElement("logoutButton").addEventListener(
@@ -1264,6 +1527,7 @@
         currentProfile = null;
 
         updateNavigation();
+        await refreshRoomList();
 
         getElement("loginUsername").value = "";
         getElement("loginPassword").value = "";
@@ -1274,7 +1538,7 @@
     );
 
     // =====================================
-    // 11. 기존 로그인 상태 확인
+    // 12. 기존 로그인 상태 확인
     // =====================================
 
     async function initialize() {
