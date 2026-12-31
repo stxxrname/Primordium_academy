@@ -385,7 +385,7 @@
     .room-toolbar input { flex: 1; min-width: 190px; margin: 0; }
     .room-form {
       display: grid;
-      grid-template-columns: 1.1fr 1.4fr 150px auto;
+      grid-template-columns: 1.1fr 1.4fr 130px 130px auto;
       gap: 10px;
       align-items: end;
       margin-bottom: 4px;
@@ -499,6 +499,27 @@
       font-size: 16px;
       color: #62547e;
     }
+    .room-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .room-actions button { width: 100%; padding: 10px; border: 0; border-radius: 9px; font-size: 12px; }
+    .room-actions .spectator-join { background: #f0ecf8; color: #705b9d; }
+    .room-actions button:disabled { opacity: .55; cursor: not-allowed; }
+    .room-lobby { margin-top: 24px; }
+    .room-lobby-header { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:16px; }
+    .room-lobby-header h2 { margin:0; color:#62547e; }
+    .room-role-note { color:var(--muted); font-size:13px; margin:8px 0 16px; }
+    .chat-panel { background:#fff; border:1px solid var(--border); border-radius:15px; overflow:hidden; }
+    .chat-heading { padding:16px 18px; border-bottom:1px solid var(--border); font-weight:bold; color:#62547e; }
+    .chat-messages { height:340px; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:10px; background:#fcfbfe; }
+    .chat-message { max-width:85%; padding:10px 12px; border-radius:12px; background:#f0ecf8; overflow-wrap:anywhere; }
+    .chat-message.mine { align-self:flex-end; background:#e9e2f6; }
+    .chat-message strong { display:block; font-size:12px; color:#705b9d; margin-bottom:4px; }
+    .chat-message span { white-space:pre-wrap; font-size:14px; line-height:1.5; }
+    .chat-message time { display:block; margin-top:5px; color:#958ca4; font-size:10px; text-align:right; }
+    .chat-empty { margin:auto; color:var(--muted); font-size:13px; text-align:center; }
+    .chat-form { display:flex; gap:8px; padding:12px; border-top:1px solid var(--border); }
+    .chat-form input { flex:1; min-width:0; margin:0; }
+    .chat-form button { border:0; border-radius:9px; padding:0 18px; color:#fff; background:var(--purple); }
+    @media (max-width: 700px) { .room-form { grid-template-columns:1fr; } .room-list { grid-template-columns:1fr; } .chat-messages { height:300px; } }
 
     .profile-info {
       background: #faf8ff;
@@ -843,12 +864,22 @@
           <div>
             <label for="roomMaxPlayersInput">최대 참가 인원</label>
             <select id="roomMaxPlayersInput" class="room-select">
-              <option value="4">4명</option>
+              <option value="4" selected>4명</option>
               <option value="6">6명</option>
-              <option value="8" selected>8명</option>
+              <option value="8">8명</option>
               <option value="10">10명</option>
               <option value="12">12명</option>
               <option value="20">20명</option>
+            </select>
+          </div>
+          <div>
+            <label for="roomMaxSpectatorsInput">최대 관전자</label>
+            <select id="roomMaxSpectatorsInput" class="room-select">
+              <option value="5">5명</option>
+              <option value="10">10명</option>
+              <option value="20" selected>20명</option>
+              <option value="30">30명</option>
+              <option value="50">50명</option>
             </select>
           </div>
           <button class="primary-button" id="createRoomButton">공개방 만들기</button>
@@ -866,6 +897,26 @@
       <div id="publicRoomList" class="room-list">
         <div class="room-empty">공개 게임방을 불러오는 중입니다.</div>
       </div>
+
+      <section id="roomLobby" class="room-lobby hidden">
+        <div class="room-lobby-header">
+          <div>
+            <h2 id="roomLobbyTitle">게임방</h2>
+            <div id="roomRoleNote" class="room-role-note"></div>
+          </div>
+          <button class="secondary-button" id="leaveRoomViewButton">게임방 목록으로</button>
+        </div>
+        <div class="chat-panel">
+          <div class="chat-heading">실시간 채팅</div>
+          <div id="chatMessages" class="chat-messages">
+            <div class="chat-empty">채팅을 불러오는 중입니다.</div>
+          </div>
+          <form id="chatForm" class="chat-form">
+            <input id="chatInput" type="text" maxlength="1000" placeholder="메시지를 입력하세요." autocomplete="off">
+            <button type="submit" id="chatSendButton">전송</button>
+          </form>
+        </div>
+      </section>
     </section>
 
     <!-- 로그인 -->
@@ -1420,139 +1471,186 @@
       })[char]);
     }
 
+    let activeRoomId = null;
+    let roomChatChannel = null;
+
+    function appendChatMessage(message) {
+      const container = getElement("chatMessages");
+      if (container.querySelector(`[data-message-id="${CSS.escape(message.id)}"]`)) return;
+      const empty = container.querySelector(".chat-empty");
+      if (empty) empty.remove();
+      const item = document.createElement("div");
+      item.className = "chat-message" + (message.sender_id === currentUser?.id ? " mine" : "");
+      item.dataset.messageId = message.id;
+      const name = document.createElement("strong");
+      name.textContent = message.sender_label || "사용자";
+      const body = document.createElement("span");
+      body.textContent = message.content;
+      const time = document.createElement("time");
+      time.textContent = new Date(message.created_at).toLocaleTimeString("ko-KR", {hour:"2-digit", minute:"2-digit"});
+      item.append(name, body, time);
+      container.appendChild(item);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    async function openRoom(roomId) {
+      if (!currentUser) { showPage("login"); showMessage("로그인이 필요합니다."); return; }
+      const { data: room, error: roomError } = await supabaseClient
+        .from("game_rooms").select("id, name").eq("id", roomId).single();
+      if (roomError) { showMessage("게임방을 열지 못했습니다: " + roomError.message); return; }
+      const { data: membership, error: membershipError } = await supabaseClient
+        .from("game_room_members").select("member_type").eq("room_id", roomId).eq("user_id", currentUser.id).single();
+      if (membershipError || !membership) { showMessage("이 게임방의 참가자 정보를 확인하지 못했습니다."); return; }
+
+      activeRoomId = roomId;
+      getElement("roomLobbyTitle").textContent = room.name;
+      getElement("roomRoleNote").textContent = membership.member_type === "spectator"
+        ? "관전자 · 게임을 관람하고 채팅에 참여할 수 있습니다. 게임 조작 권한은 없습니다."
+        : "참가자 · 게임 진행과 채팅에 참여할 수 있습니다.";
+      getElement("publicRoomList").classList.add("hidden");
+      getElement("roomLobby").classList.remove("hidden");
+      getElement("roomSearchInput").disabled = true;
+      getElement("refreshRoomButton").disabled = true;
+      getElement("chatMessages").innerHTML = '<div class="chat-empty">채팅을 불러오는 중입니다.</div>';
+
+      if (roomChatChannel) await supabaseClient.removeChannel(roomChatChannel);
+      const { data: messages, error: messagesError } = await supabaseClient
+        .from("chat_messages").select("id, room_id, sender_id, sender_label, content, created_at")
+        .eq("room_id", roomId).order("created_at", {ascending:true}).limit(100);
+      if (messagesError) {
+        getElement("chatMessages").innerHTML = '<div class="chat-empty">채팅을 불러오지 못했습니다. 채팅 SQL 설정을 확인해 주세요.<br>' + escapeHTML(messagesError.message) + '</div>';
+      } else if (!messages || messages.length === 0) {
+        getElement("chatMessages").innerHTML = '<div class="chat-empty">아직 메시지가 없습니다. 첫 메시지를 남겨 보세요!</div>';
+      } else {
+        getElement("chatMessages").innerHTML = "";
+        messages.forEach(appendChatMessage);
+      }
+
+      roomChatChannel = supabaseClient.channel("room-chat-" + roomId)
+        .on("postgres_changes", {event:"INSERT", schema:"public", table:"chat_messages", filter:"room_id=eq." + roomId}, payload => {
+          appendChatMessage(payload.new);
+        }).subscribe();
+    }
+
     async function refreshPublicRoomList() {
       const list = getElement("publicRoomList");
       if (!currentUser) {
         list.innerHTML = '<div class="room-empty">공개 게임방을 보려면 로그인해 주세요.</div>';
         return;
       }
-
       list.innerHTML = '<div class="room-empty">공개 게임방을 불러오는 중입니다.</div>';
-
       const { data: rooms, error } = await supabaseClient
         .from("game_rooms")
-        .select("id, name, description, owner_id, max_players, created_at")
-        .eq("is_public", true)
-        .order("created_at", { ascending: false });
-
+        .select("id, name, description, owner_id, max_players, max_spectators, created_at")
+        .eq("is_public", true).order("created_at", {ascending:false});
       if (error) {
-        list.innerHTML = '<div class="room-empty">공개 게임방을 불러오지 못했습니다. Supabase 공개방 SQL을 적용했는지 확인해 주세요.<br>' + escapeHTML(error.message) + '</div>';
+        list.innerHTML = '<div class="room-empty">공개 게임방을 불러오지 못했습니다. SQL 설정을 확인해 주세요.<br>' + escapeHTML(error.message) + '</div>';
         return;
       }
-
       if (!rooms || rooms.length === 0) {
         list.innerHTML = '<div class="room-empty">아직 공개된 게임방이 없습니다.<br>첫 번째 공개 게임방을 만들어 보세요!</div>';
         return;
       }
-
       const roomIds = rooms.map(room => room.id);
       const { data: members, error: memberError } = await supabaseClient
-        .from("game_room_members")
-        .select("room_id, user_id, role")
-        .in("room_id", roomIds);
-
+        .from("game_room_members").select("room_id, user_id, role, member_type").in("room_id", roomIds);
       if (memberError) {
-        list.innerHTML = '<div class="room-empty">참가 인원 정보를 불러오지 못했습니다. SQL 권한 설정을 확인해 주세요.<br>' + escapeHTML(memberError.message) + '</div>';
+        list.innerHTML = '<div class="room-empty">인원 정보를 불러오지 못했습니다.<br>' + escapeHTML(memberError.message) + '</div>';
         return;
       }
-
-      const memberRows = members || [];
-      const counts = new Map();
+      const stats = new Map();
       const myMembership = new Map();
-      memberRows.forEach(member => {
-        counts.set(member.room_id, (counts.get(member.room_id) || 0) + 1);
-        if (member.user_id === currentUser.id) myMembership.set(member.room_id, member.role);
+      (members || []).forEach(member => {
+        if (!stats.has(member.room_id)) stats.set(member.room_id, {players:0, spectators:0});
+        const item = stats.get(member.room_id);
+        if (member.member_type === "spectator") item.spectators++;
+        else item.players++;
+        if (member.user_id === currentUser.id) myMembership.set(member.room_id, member.member_type || "player");
       });
-
-      const query = (getElement("roomSearchInput")?.value || "").trim().toLocaleLowerCase();
-      const filteredRooms = rooms.filter(room =>
-        (room.name || "").toLocaleLowerCase().includes(query) ||
-        (room.description || "").toLocaleLowerCase().includes(query)
-      );
-
-      if (filteredRooms.length === 0) {
-        list.innerHTML = '<div class="room-empty">검색 조건에 맞는 게임방이 없습니다.</div>';
-        return;
-      }
-
+      const query = (getElement("roomSearchInput").value || "").trim().toLocaleLowerCase();
+      const filteredRooms = rooms.filter(room => (room.name || "").toLocaleLowerCase().includes(query) || (room.description || "").toLocaleLowerCase().includes(query));
+      if (!filteredRooms.length) { list.innerHTML = '<div class="room-empty">검색 조건에 맞는 게임방이 없습니다.</div>'; return; }
       list.innerHTML = filteredRooms.map(room => {
-        const count = counts.get(room.id) || 0;
-        const max = room.max_players || 8;
-        const alreadyJoined = myMembership.has(room.id);
-        const isFull = count >= max;
+        const count = stats.get(room.id) || {players:0, spectators:0};
+        const maxPlayers = room.max_players || 8;
+        const maxSpectators = room.max_spectators ?? 20;
+        const myType = myMembership.get(room.id);
         const isOwner = room.owner_id === currentUser.id;
-        const disabled = (!alreadyJoined && isFull) || alreadyJoined;
-        const buttonText = alreadyJoined
-          ? (isOwner ? "내가 만든 방" : "이미 참가 중")
-          : (isFull ? "정원 마감" : "참가하기");
-
+        const already = myMembership.has(room.id);
         return `<article class="room-card">
-          <div class="room-card-top">
-            <h3>${escapeHTML(room.name)}</h3>
-            <span class="room-status ${isFull ? "full" : ""}">${isFull ? "정원 마감" : "공개 모집 중"}</span>
-          </div>
+          <div class="room-card-top"><h3>${escapeHTML(room.name)}</h3><span class="room-status">${count.players >= maxPlayers ? "참가 정원 마감" : "공개 모집 중"}</span></div>
           <p>${escapeHTML(room.description || "설명이 없는 게임방입니다.")}</p>
-          <div class="room-count">참가 인원 ${count} / ${max}명 · ${isOwner ? "내가 만든 방" : (alreadyJoined ? "참가 중" : "공개 게임방")}</div>
-          <button class="room-join" data-join-room="${escapeHTML(room.id)}" ${disabled ? "disabled" : ""}>${buttonText}</button>
+          <div class="room-count">참가자 ${count.players}/${maxPlayers}명 · 관전자 ${count.spectators}/${maxSpectators}명</div>
+          ${already ? `<button class="room-join" data-open-room="${escapeHTML(room.id)}">게임방 입장 (${myType === "spectator" ? "관전자" : (isOwner ? "방장" : "참가자")})</button>` : `<div class="room-actions"><button class="room-join" data-join-room="${escapeHTML(room.id)}" data-member-type="player" ${count.players >= maxPlayers ? "disabled" : ""}>참가자로 입장</button><button class="spectator-join" data-join-room="${escapeHTML(room.id)}" data-member-type="spectator" ${count.spectators >= maxSpectators ? "disabled" : ""}>관전자로 입장</button></div>`}
         </article>`;
       }).join("");
 
-      list.querySelectorAll("[data-join-room]").forEach(button => {
-        button.addEventListener("click", async () => {
-          const roomId = button.dataset.joinRoom;
-          button.disabled = true;
-          button.textContent = "참가 처리 중...";
-          try {
-            const { data, error } = await supabaseClient.rpc("join_public_game_room", {
-              p_room_id: roomId
-            });
-            if (error) throw error;
-            showMessage(data === "already_member" ? "이미 참가 중인 게임방입니다." : "게임방에 참가했습니다!", true);
-            await refreshPublicRoomList();
-          } catch (joinError) {
-            showMessage("게임방 참가 실패: " + joinError.message);
-            await refreshPublicRoomList();
-          }
-        });
-      });
+      list.querySelectorAll("[data-open-room]").forEach(button => button.addEventListener("click", () => openRoom(button.dataset.openRoom)));
+      list.querySelectorAll("[data-join-room]").forEach(button => button.addEventListener("click", async () => {
+        const roomId = button.dataset.joinRoom;
+        const memberType = button.dataset.memberType;
+        button.disabled = true;
+        try {
+          const {data, error} = await supabaseClient.rpc("join_public_game_room", {p_room_id:roomId, p_member_type:memberType});
+          if (error) throw error;
+          showMessage(memberType === "spectator" ? "관전자로 입장했습니다! 채팅에도 참여할 수 있어요." : "참가자로 입장했습니다!", true);
+          await openRoom(roomId);
+          await refreshPublicRoomList();
+        } catch (err) { showMessage("게임방 입장 실패: " + err.message); await refreshPublicRoomList(); }
+      }));
     }
 
     getElement("createRoomButton").addEventListener("click", async () => {
-      if (!currentUser) {
-        showPage("login");
-        showMessage("공개 게임방을 만들려면 로그인해 주세요.");
-        return;
-      }
-
+      if (!currentUser) { showPage("login"); showMessage("공개 게임방을 만들려면 로그인해 주세요."); return; }
       const name = getElement("roomNameInput").value.trim();
       const description = getElement("roomDescriptionInput").value.trim();
       const maxPlayers = Number(getElement("roomMaxPlayersInput").value);
-
-      if (!name) {
-        showMessage("게임방 이름을 입력해 주세요.");
-        return;
-      }
-
-      const button = getElement("createRoomButton");
-      button.disabled = true;
+      const maxSpectators = Number(getElement("roomMaxSpectatorsInput").value);
+      if (!name) { showMessage("게임방 이름을 입력해 주세요."); return; }
+      const button = getElement("createRoomButton"); button.disabled = true;
       try {
-        const { data, error } = await supabaseClient.rpc("create_public_game_room", {
-          p_name: name,
-          p_description: description,
-          p_max_players: maxPlayers
+        const {data, error} = await supabaseClient.rpc("create_public_game_room", {
+          p_name:name, p_description:description, p_max_players:maxPlayers, p_max_spectators:maxSpectators
         });
         if (error) throw error;
-
         getElement("roomNameInput").value = "";
         getElement("roomDescriptionInput").value = "";
-        getElement("roomMaxPlayersInput").value = "8";
+        getElement("roomMaxPlayersInput").value = "4";
+        getElement("roomMaxSpectatorsInput").value = "20";
         await refreshPublicRoomList();
         showMessage("공개 게임방을 만들었습니다!", true);
-      } catch (createError) {
-        showMessage("게임방 생성 실패: " + createError.message);
-      } finally {
-        button.disabled = false;
-      }
+      } catch (err) { showMessage("게임방 생성 실패: " + err.message); }
+      finally { button.disabled = false; }
+    });
+
+    getElement("leaveRoomViewButton").addEventListener("click", async () => {
+      if (roomChatChannel) { await supabaseClient.removeChannel(roomChatChannel); roomChatChannel = null; }
+      activeRoomId = null;
+      getElement("roomLobby").classList.add("hidden");
+      getElement("publicRoomList").classList.remove("hidden");
+      getElement("roomSearchInput").disabled = false;
+      getElement("refreshRoomButton").disabled = false;
+      await refreshPublicRoomList();
+    });
+
+    getElement("chatForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!currentUser || !activeRoomId) return;
+      const input = getElement("chatInput");
+      const content = input.value.trim();
+      if (!content) return;
+      const button = getElement("chatSendButton"); button.disabled = true;
+      try {
+        const {error} = await supabaseClient.from("chat_messages").insert({
+          room_id:activeRoomId,
+          sender_id:currentUser.id,
+          sender_label:currentProfile?.nickname || currentProfile?.username || "사용자",
+          content
+        });
+        if (error) throw error;
+        input.value = "";
+      } catch (err) { showMessage("메시지 전송 실패: " + err.message); }
+      finally { button.disabled = false; input.focus(); }
     });
 
     getElement("refreshRoomButton").addEventListener("click", refreshPublicRoomList);
@@ -1574,6 +1672,10 @@
           return;
         }
 
+        if (roomChatChannel) { await supabaseClient.removeChannel(roomChatChannel); roomChatChannel = null; }
+        activeRoomId = null;
+        getElement("roomLobby").classList.add("hidden");
+        getElement("publicRoomList").classList.remove("hidden");
         currentUser = null;
         currentProfile = null;
 
